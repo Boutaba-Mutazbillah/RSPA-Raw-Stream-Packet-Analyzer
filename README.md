@@ -4,7 +4,7 @@ a network packet sniffer written in x86 (32-bit) assembly for windows, resolving
 
 ## how it works
 
-uses three programs communicating via a windows named pipe (`\\.\pipe\r_stream`):
+uses three small programs that talk to each other through a windows named pipe (`\\.\pipe\r_stream`):
 
 - `orchestrator.asm` sets real-time priority, pins to cpu core 0, creates the pipe, and launches the others.
 - `sniffer.asm` opens a raw socket (`SOCK_RAW`, `IPPROTO_IP`) to capture live packets into a buffer and forwards them with an 8-byte header.
