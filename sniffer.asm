@@ -74,7 +74,7 @@ init_loop:
     call [p_WSAStartup]
     add esp, 400
 
-    push 3
+    push 0
     push 3
     push 2
     call [p_socket]
@@ -171,5 +171,5 @@ section .bss
 
     sock_handle   resd 1
     pipe_handle   resd 1
-    pkt_size      resd 1
+    pkt_size      resd 2
     bytes_written resd 1
