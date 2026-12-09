@@ -47,7 +47,7 @@ read_loop:
     call [p_ReadFile]
     cmp dword [bytes_read], 8
     jne exit_clean
-    mov ecx, [esp]
+    mov ecx, [esp + 8]
     sub esp, ecx
     push 0
     push bytes_read
