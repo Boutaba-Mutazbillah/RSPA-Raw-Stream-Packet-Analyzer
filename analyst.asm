@@ -1,5 +1,6 @@
 section .data
-    h_GetStdHandle db 'GetStdHandle', 0
+    pipe_path     db '\\.\pipe\r_stream', 0
+    h_CreateFileA db 'CreateFileA', 0
     h_ReadFile     db 'ReadFile', 0
     h_ExitProcess  db 'ExitProcess', 0
 
@@ -19,9 +20,9 @@ init_loop:
     jne init_loop
     mov [kernel32_base], eax
 
-    mov ecx, h_GetStdHandle
+    mov ecx, h_CreateFileA
     call get_proc_address
-    mov [p_GetStdHandle], eax
+    mov [p_CreateFileA], eax
 
     mov ecx, h_ReadFile
     call get_proc_address
@@ -31,39 +32,49 @@ init_loop:
     call get_proc_address
     mov [p_ExitProcess], eax
 
-    push -10
-    call [p_GetStdHandle]
+    push 0
+    push 80
+    push 3
+    push 0
+    push 1
+    push 0x80000000            
+    push pipe_path
+    call [p_CreateFileA]
     mov [stdin_handle], eax
-    sub esp, 16
+    cmp eax, -1
+    je exit_clean
+    sub esp, 2048              
 
 read_loop:
     push 0
     push bytes_read
     push 8
-    mov eax, esp
-    add eax, 8
-    push eax            
+    lea eax, [esp + 12]         
+    push eax
     push dword [stdin_handle]
     call [p_ReadFile]
+
     cmp dword [bytes_read], 8
     jne exit_clean
-    mov ecx, [esp + 8]
-    sub esp, ecx
+
+    mov ecx, [esp]            
+    cmp ecx, 2048              
+    ja exit_clean
+
     push 0
     push bytes_read
     push ecx
-    push esp
+    lea eax, [esp + 20]        
+    push eax
     push dword [stdin_handle]
     call [p_ReadFile]
-    cmp word [esp + 12], 0x0008
-    jne next_iteration
 
-next_iteration:
-    add esp, ecx
+    cmp word [esp + 20], 0x0008 
+    jne read_loop
     jmp read_loop
 
 exit_clean:
-    add esp, 16
+    add esp, 2048
     push 0
     call [p_ExitProcess]
 
@@ -100,7 +111,7 @@ func_not_found:
 
 section .bss
     kernel32_base resd 1
-    p_GetStdHandle resd 1
+    p_CreateFileA resd 1
     p_ReadFile     resd 1
     p_ExitProcess  resd 1
     stdin_handle  resd 1
