@@ -3,6 +3,7 @@ section .data
     snif_path db 'sniffer.exe', 0
     anal_path db 'analyst.exe', 0
 
+    h_ConnectNamedPipe db 'ConnectNamedPipe', 0
     h_CreateNamedPipeA db 'CreateNamedPipeA', 0
     h_CreateProcessA    db 'CreateProcessA', 0
     h_ExitProcess       db 'ExitProcess', 0
@@ -54,6 +55,11 @@ init_loop:
     mov ecx, h_SetThreadAffinityMask
     call get_proc_address
     mov [p_SetThreadAffinityMask], eax
+
+    mov ecx, h_ConnectNamedPipe
+    call get_proc_address
+    mov [p_ConnectNamedPipe], eax
+
 
     call [p_GetCurrentProcess]
     push 0x00000100
@@ -107,6 +113,10 @@ init_loop:
     jz exit_error
 
     push 0
+    push dword [pipe_handle]
+    call [p_ConnectNamedPipe]
+
+    push 0
     call [p_ExitProcess]
 
 exit_error:
@@ -153,6 +163,8 @@ section .bss
     p_GetCurrentProcess    resd 1
     p_GetCurrentThread     resd 1
     p_SetThreadAffinityMask resd 1
+    p_ConnectNamedPipe     resd 1
+
     pipe_handle     resd 1
     start_info_snif resb 68
     proc_info_snif  resb 16
